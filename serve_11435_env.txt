@@ -1,0 +1,4 @@
+gpu-env: skip /home/trung/.cache/uv/archive-v0/fA9Z-YqGQn8UXjq9WLM7r/onnxruntime/capi/libonnxruntime.so.1.30.0: built for CUDA 13, but the driver supports CUDA 12.8 (the CUDA EP would fail with 'driver version is insufficient' and fall back to CPU)
+gpu-env: skip /home/trung/miniconda3/envs/vlaserve/lib/python3.12/site-packages/onnxruntime/capi/libonnxruntime.so.1.30.0: built for CUDA 13, but the driver supports CUDA 12.8 (the CUDA EP would fail with 'driver version is insufficient' and fall back to CPU)
+gpu-env: chose /home/trung/miniconda3/envs/vseval/lib/python3.12/site-packages/onnxruntime/capi/libonnxruntime.so.1.26.0 (CUDA 12 runtime, driver supports CUDA 12.8, all CUDA EP libraries resolve)
+gpu-env: GPU on (ORT=libonnxruntime.so.1.26.0, cuDNN=found, TensorRT=found); set VISIONSERVE_TRACE=1 for EP details
