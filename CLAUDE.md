@@ -150,3 +150,9 @@ premature optimization) until it's actually needed.
   on the host actually ships that provider; a missing EP silently falls back to the next.
   Only EPs the `yalue/onnxruntime_go` binding exposes can be wired (no ROCm binding yet).
 - Default server port is **11435** (avoids clashing with Ollama's 11434).
+
+## Quy tắc phát triển chung (skill `dev-principles`)
+Chi tiết: `~/.claude/skills/dev-principles/SKILL.md`. Mã nguồn không phải Python hoặc chưa có cấu hình lint thì áp dụng bằng review, các script kiểm tra là bản Python.
+1. **Tổng quát hóa:** không đặt dữ kiện riêng của một robot, mô hình, miền hay benchmark trong lõi; chúng là cấu hình/dữ liệu khai báo có nhãn nguồn; thiếu dữ liệu thì tính năng không làm gì.
+2. **Mô-đun:** mỗi tính năng là một mô-đun đăng ký vào lõi; phân tầng rõ (lõi → tùy chọn/backend → cấu hình); giới hạn kích thước hàm/file, không tăng mức hiện tại; tái cấu trúc phải chứng minh hành vi giống hệt.
+3. Không đoán khi thiếu dữ liệu, không sao chép luật chấm điểm hay benchmark vào hệ thống được đánh giá.
