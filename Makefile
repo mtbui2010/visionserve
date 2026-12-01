@@ -49,9 +49,9 @@ TEXENV ?= texpdf
 
 # The runtime needs libonnxruntime.so. If the user has not exported ORT_DYLIB_PATH, auto-detect:
 # skip node_modules (avoids other-arch builds), prefer a full ORT build (onnxruntime/capi).
-ORT_DYLIB_PATH ?= $(shell find $(HOME) /usr/local/lib /usr/lib -xdev -name 'libonnxruntime.so*' 2>/dev/null | grep -v node_modules | grep -E 'onnxruntime/capi.*\.so\.[0-9]' | head -1)
+ORT_DYLIB_PATH ?= $(or $(shell find $(HOME) /usr/local/lib /usr/lib -xdev -name 'libonnxruntime.so*' 2>/dev/null | grep -v node_modules | grep -E 'onnxruntime/capi.*\.so\.[0-9]' | head -1),$(shell bash scripts/ensure-ort.sh find))
 
-.PHONY: ensure-go ensure-model all build install run serve list ps rm pull demo terminate test fmt vet tidy lint clean \
+.PHONY: ensure-go ensure-ort ensure-model all build install run serve list ps rm pull demo terminate test fmt vet tidy lint clean \
         build-linux-arm64 docker docker-convert push-docker-convert release-docker-convert docker-convert-gpu push-docker-convert-gpu release-docker-convert-gpu docker-edge pypi pypi-next-version help pdf paper-clean clear-image \
         push-docker push-docker-arm push-docker-next-version push-docker-readme
 
@@ -76,12 +76,17 @@ install: ensure-go ## Install the binary into GOBIN/GOPATH bin (use `visionserve
 # to auto-detect a CUDA-enabled ORT lib (one that loads on this driver) + cuDNN, and fall back to the
 # auto-detected CPU ORT lib if none is found. Add GPU=0 to force CPU.
 
-run: terminate install build ensure-model ## Run on 1 image: make run MODEL=rf-detr IMAGE=path.jpg [OUT=r.png] [BOX=x,y,w,h] [PROMPT="cat."] [POINT=x,y] [ROI=x,y,w,h] [METHOD=cv] [MIN_SIZE=px²] [MAX_SIZE=px²] [GPU=0]
+run: terminate install build ensure-ort ensure-model ## Run on 1 image: make run MODEL=rf-detr IMAGE=path.jpg [OUT=r.png] [BOX=x,y,w,h] [PROMPT="cat."] [POINT=x,y] [ROI=x,y,w,h] [METHOD=cv] [MIN_SIZE=px²] [MAX_SIZE=px²] [GPU=0]
 	@bash -c 'if [ "$(GPU)" = "1" ] && source scripts/gpu-env.sh; then :; else export ORT_DYLIB_PATH="$(ORT_DYLIB_PATH)"; fi; \
 		"$(BIN_DIR)/$(BINARY)" run --models "$(MODELS)" $(MODEL) "$(IMAGE)" \
 		$(if $(OUT),--out "$(OUT)") $(if $(BOX),--box "$(BOX)") $(if $(PROMPT),--prompt "$(PROMPT)") $(if $(POINT),--point "$(POINT)") \
 		$(if $(ROI),--roi "$(ROI)") $(if $(METHOD),--method "$(METHOD)") $(if $(BG_MAX_AREA),--bg-max-area "$(BG_MAX_AREA)") $(if $(GRID_SIZE),--grid-size "$(GRID_SIZE)") $(if $(DILATE),--dilate "$(DILATE)") \
 		$(if $(MIN_SIZE),--min-size "$(MIN_SIZE)") $(if $(MAX_SIZE),--max-size "$(MAX_SIZE)")'
+
+# Download the CPU ONNX Runtime when no libonnxruntime.so is found (an exported ORT_DYLIB_PATH, a pip
+# onnxruntime, or a CUDA build found by gpu-env.sh all count). AUTO_INSTALL=0 only reports.
+ensure-ort: ## Make sure libonnxruntime.so exists (downloads the CPU build to ~/.cache/visionserve/ort if not)
+	@p="$(ORT_DYLIB_PATH)"; if [ -n "$$p" ] && [ -e "$$p" ]; then exit 0; fi; bash scripts/ensure-ort.sh ensure >/dev/null
 
 # Pull MODEL when its weights are not "ready" in `list` (pull itself skips files already present).
 # AUTO_PULL=0 turns it off (then a missing model fails in `run` with the usual message).
@@ -91,7 +96,7 @@ ensure-model: build ## Download $(MODEL) if its weights are missing (run does th
 	if $(BIN_DIR)/$(BINARY) list --models "$(MODELS)" | awk -v m="$(MODEL)" '$$1==m && $$NF=="ready" {f=1} END {exit !f}'; then :; \
 	else echo "ensure-model: weights of '$(MODEL)' missing -> pull" >&2; $(BIN_DIR)/$(BINARY) pull "$(MODEL)" --models "$(MODELS)"; fi
 
-serve: terminate install build ensure-model ## Start the HTTP server: make serve [ADDR=127.0.0.1:11435] [GPU=0] [IDLE=0]
+serve: terminate install build ensure-ort ensure-model ## Start the HTTP server: make serve [ADDR=127.0.0.1:11435] [GPU=0] [IDLE=0]
 	@bash -c 'if [ "$(GPU)" = "1" ] && source scripts/gpu-env.sh; then :; else export ORT_DYLIB_PATH="$(ORT_DYLIB_PATH)"; fi; \
 		"$(BIN_DIR)/$(BINARY)" serve --models "$(MODELS)" --addr "$(ADDR)" --idle-unload-seconds "$(IDLE)"'
 
@@ -117,7 +122,7 @@ terminate: ## Kill any process listening on :11435 (make terminate [ADDR=:11435]
 		kill $$pids; \
 	fi
 
-demo: build ## Demo on real COCO images (boxes/masks -> demo/out/) [GPU=0]
+demo: build ensure-ort ## Demo on real COCO images (boxes/masks -> demo/out/) [GPU=0]
 	@bash -c 'if [ "$(GPU)" = "1" ] && source scripts/gpu-env.sh; then :; fi; bash scripts/demo.sh'
 
 ## --- Quality ---
