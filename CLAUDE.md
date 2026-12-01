@@ -135,7 +135,7 @@ premature optimization) until it's actually needed.
 
 ## Build environment
 
-- Requires **Go >= 1.22**.
+- Requires **Go >= 1.22**; CI/Docker and the golden tests use **1.22.x**. `make` finds Go or creates conda env `go` (`scripts/ensure-go.sh`; `GO=`, `USE_CURRENT=1`, `AUTO_INSTALL=0`).
 - Needs an **ONNX Runtime** shared library at runtime (`libonnxruntime.so`) for the
   `yalue/onnxruntime_go` binding — point to it via the **`ORT_DYLIB_PATH`** environment
   variable. On NVIDIA use an ORT build with the CUDA execution provider: every shipped manifest

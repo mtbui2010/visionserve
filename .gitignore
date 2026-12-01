@@ -51,3 +51,4 @@ blog/*
 
 # hands-on notebooks write scratch output here
 hands-on/work-*/
+env.local.mk

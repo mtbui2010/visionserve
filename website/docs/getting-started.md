@@ -36,6 +36,12 @@ flowchart LR
     You need **Go 1.22 or newer** and the **ONNX Runtime** shared library
     (`libonnxruntime.so`). New to Go? See [Go for this project](go/index.md).
 
+    No Go yet? `make build` creates a conda env `go` with Go 1.22 and a C compiler
+    for you (`AUTO_INSTALL=0` only reports; `USE_CURRENT=1` uses the `go` on your PATH;
+    `GO=/path/to/go` picks one binary; `GO_ENV=name` renames the env). Go 1.22 is the CI
+    version: the golden test outputs are bit-identical only on it. `make run` also runs
+    `make terminate` and `make install` first.
+
     ```bash
     git clone https://github.com/mtbui2010/visionserve.git
     cd visionserve

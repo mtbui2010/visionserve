@@ -8,11 +8,19 @@ VERSION     := $(shell git describe --tags --always 2>/dev/null || echo "0.1.1-d
 LDFLAGS     := -s -w -X visionserve/internal/cli.Version=$(VERSION)
 GOFLAGS     ?=
 
-# Install destination ($GOBIN, else $GOPATH/bin)
-INSTALL_DIR := $(shell go env GOBIN 2>/dev/null)
-ifeq ($(INSTALL_DIR),)
-INSTALL_DIR := $(shell go env GOPATH)/bin
+# Go toolchain. Looked up lazily (`=`), so it sees the env that `ensure-go` may have just created.
+# Order: GO=/path | USE_CURRENT=1 (go on PATH) | conda env GO_ENV (default `go`) | system go >= 1.22.
+# A missing Go is installed into that conda env (AUTO_INSTALL=0 to only report). See scripts/ensure-go.sh.
+-include env.local.mk
+GO ?= $(shell bash scripts/ensure-go.sh find)
+# cgo (onnxruntime_go) needs a C compiler; Go turns cgo off silently without one, so pass it in.
+ifeq ($(origin CC),default)
+CC = $(shell bash scripts/ensure-go.sh cc)
 endif
+export CC
+
+# Install destination ($GOBIN, else $GOPATH/bin)
+INSTALL_DIR = $(or $(shell $(GO) env GOBIN 2>/dev/null),$(shell $(GO) env GOPATH)/bin)
 
 # Defaults for run / serve / pull
 MODEL  ?= rf-detr
@@ -43,7 +51,7 @@ TEXENV ?= texpdf
 # skip node_modules (avoids other-arch builds), prefer a full ORT build (onnxruntime/capi).
 ORT_DYLIB_PATH ?= $(shell find $(HOME) /usr/local/lib /usr/lib -xdev -name 'libonnxruntime.so*' 2>/dev/null | grep -v node_modules | grep -E 'onnxruntime/capi.*\.so\.[0-9]' | head -1)
 
-.PHONY: all build install run serve list ps rm pull demo terminate test fmt vet tidy lint clean \
+.PHONY: ensure-go all build install run serve list ps rm pull demo terminate test fmt vet tidy lint clean \
         build-linux-arm64 docker docker-convert push-docker-convert release-docker-convert docker-convert-gpu push-docker-convert-gpu release-docker-convert-gpu docker-edge pypi pypi-next-version help pdf paper-clean clear-image \
         push-docker push-docker-arm push-docker-next-version push-docker-readme
 
@@ -51,13 +59,16 @@ all: build ## Default target: build
 
 ## --- Build & install ---
 
-build: ## Compile the binary into ./bin/visionserve
+ensure-go: ## Make sure Go exists (creates conda env `go` if needed; USE_CURRENT=1 | GO=/path | AUTO_INSTALL=0)
+	@bash scripts/ensure-go.sh ensure >/dev/null
+
+build: ensure-go ## Compile the binary into ./bin/visionserve
 	@mkdir -p $(BIN_DIR)
-	go build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o $(BIN_DIR)/$(BINARY) $(PKG)
+	$(GO) build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o $(BIN_DIR)/$(BINARY) $(PKG)
 	@echo "→ $(BIN_DIR)/$(BINARY) ($(VERSION))"
 
-install: ## Install the binary into GOBIN/GOPATH bin (use `visionserve` globally)
-	go install $(GOFLAGS) -ldflags '$(LDFLAGS)' $(PKG)
+install: ensure-go ## Install the binary into GOBIN/GOPATH bin (use `visionserve` globally)
+	$(GO) install $(GOFLAGS) -ldflags '$(LDFLAGS)' $(PKG)
 	@echo "→ installed to $(INSTALL_DIR)/$(BINARY)"
 
 ## --- Run ---
@@ -65,7 +76,7 @@ install: ## Install the binary into GOBIN/GOPATH bin (use `visionserve` globally
 # to auto-detect a CUDA-enabled ORT lib (one that loads on this driver) + cuDNN, and fall back to the
 # auto-detected CPU ORT lib if none is found. Add GPU=0 to force CPU.
 
-run: build ## Run on 1 image: make run MODEL=rf-detr IMAGE=path.jpg [OUT=r.png] [BOX=x,y,w,h] [PROMPT="cat."] [POINT=x,y] [ROI=x,y,w,h] [METHOD=cv] [MIN_SIZE=px²] [MAX_SIZE=px²] [GPU=0]
+run: terminate install build ## Run on 1 image: make run MODEL=rf-detr IMAGE=path.jpg [OUT=r.png] [BOX=x,y,w,h] [PROMPT="cat."] [POINT=x,y] [ROI=x,y,w,h] [METHOD=cv] [MIN_SIZE=px²] [MAX_SIZE=px²] [GPU=0]
 	@bash -c 'if [ "$(GPU)" = "1" ] && source scripts/gpu-env.sh; then :; else export ORT_DYLIB_PATH="$(ORT_DYLIB_PATH)"; fi; \
 		"$(BIN_DIR)/$(BINARY)" run --models "$(MODELS)" $(MODEL) "$(IMAGE)" \
 		$(if $(OUT),--out "$(OUT)") $(if $(BOX),--box "$(BOX)") $(if $(PROMPT),--prompt "$(PROMPT)") $(if $(POINT),--point "$(POINT)") \
@@ -103,8 +114,8 @@ demo: build ## Demo on real COCO images (boxes/masks -> demo/out/) [GPU=0]
 
 ## --- Quality ---
 
-test: ## Run unit tests (pre/postprocess, etc.)
-	go test $(GOFLAGS) ./...
+test: ensure-go ## Run unit tests (pre/postprocess, etc.)
+	$(GO) test $(GOFLAGS) ./...
 
 # Every .go file in the repo except .claude/ (local agent worktrees are full checkouts
 # of other branches; `gofmt -w .` would rewrite them). Same file set as the CI gofmt step.
@@ -113,11 +124,11 @@ GOFMT_FILES = $$(find . -path ./.claude -prune -o -name '*.go' -print)
 fmt: ## gofmt the whole tree (skips .claude/)
 	gofmt -w $(GOFMT_FILES)
 
-vet: ## go vet
-	go vet ./...
+vet: ensure-go ## go vet
+	$(GO) vet ./...
 
-tidy: ## go mod tidy
-	go mod tidy
+tidy: ensure-go ## go mod tidy
+	$(GO) mod tidy
 
 lint: vet ## Alias for vet (also runs golangci-lint if installed)
 	@command -v golangci-lint >/dev/null 2>&1 && golangci-lint run || echo "golangci-lint not installed — ran go vet only"
@@ -145,10 +156,10 @@ paper-clean: ## Remove paper LaTeX aux files (keeps main.pdf)
 # cross-build job). Debian/Ubuntu: apt install gcc-aarch64-linux-gnu.
 ARM64_CC ?= aarch64-linux-gnu-gcc
 
-build-linux-arm64: ## Build for Jetson/arm64 (needs aarch64-linux-gnu-gcc; override with ARM64_CC=…)
+build-linux-arm64: ensure-go ## Build for Jetson/arm64 (needs aarch64-linux-gnu-gcc; override with ARM64_CC=…)
 	@command -v $(firstword $(ARM64_CC)) >/dev/null 2>&1 || { echo "ERROR: '$(ARM64_CC)' not found — install gcc-aarch64-linux-gnu or set ARM64_CC=…" >&2; exit 1; }
 	@mkdir -p $(BIN_DIR)
-	GOOS=linux GOARCH=arm64 CGO_ENABLED=1 CC="$(ARM64_CC)" go build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o $(BIN_DIR)/$(BINARY)-linux-arm64 $(PKG)
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=1 CC="$(ARM64_CC)" $(GO) build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o $(BIN_DIR)/$(BINARY)-linux-arm64 $(PKG)
 
 docker: ## Build the server image (CPU; add ORT_VARIANT=gpu for a GPU image)
 	cp deploy/.dockerignore .dockerignore
