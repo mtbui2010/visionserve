@@ -170,7 +170,7 @@ var builtin = []Entry{
 			{
 				Role:          "model",
 				HFFilename:    "rf-detr-base-coco.onnx",
-				LocalFilename: "rf-detr-base.onnx",
+				LocalFilename: "rf-detr-base-real.onnx",
 				SHA256:        "b3321965003f11020701987a2de6e3d88f7c9a1298c1a7d4fec2d32e7f179987",
 			},
 		},
@@ -384,7 +384,7 @@ var builtin = []Entry{
 		Description:  "Hybrid router — RF-DETR for in-vocabulary COCO prompts (fast), GroundingDINO for open-vocab prompts.",
 		Dependencies: []string{"rf-detr", "grounding-dino"},
 		VirtualFiles: map[string]string{
-			"rfdetr": "../rf-detr/rf-detr-base.onnx",
+			"rfdetr": "../rf-detr/rf-detr-base-real.onnx",
 			"gdino":  "../grounding-dino/model-fixedmask.onnx",
 		},
 		InputWidth:        560,
@@ -409,7 +409,7 @@ var builtin = []Entry{
 		Description:  "Hybrid router + MobileSAM masks — RF-DETR/GroundingDINO boxes → one mask per box.",
 		Dependencies: []string{"rf-detr", "grounding-dino", "mobile-sam"},
 		VirtualFiles: map[string]string{
-			"rfdetr":  "../rf-detr/rf-detr-base.onnx",
+			"rfdetr":  "../rf-detr/rf-detr-base-real.onnx",
 			"gdino":   "../grounding-dino/model-fixedmask.onnx",
 			"encoder": "../mobile-sam/mobile_sam_encoder.onnx",
 			"decoder": "../mobile-sam/mobile_sam_decoder_single.onnx",
@@ -508,7 +508,7 @@ var builtin = []Entry{
 		Description:  "Hybrid router + SigLIP-crop rescoring — GroundingDINO detections re-scored by SigLIP (+12.6 held-out mAP).",
 		Dependencies: []string{"rf-detr", "grounding-dino", "siglip-image", "siglip-text"},
 		VirtualFiles: map[string]string{
-			"rfdetr": "../rf-detr/rf-detr-base.onnx",
+			"rfdetr": "../rf-detr/rf-detr-base-real.onnx",
 			"gdino":  "../grounding-dino/model-fixedmask.onnx",
 			"crop":   "../siglip-image/model.onnx",
 			"text":   "../siglip-text/model.onnx",
@@ -942,7 +942,7 @@ var builtin = []Entry{
 		GripperMin:   10,
 		GripperMax:   150,
 		VirtualFiles: map[string]string{
-			"det":     "../rf-detr/rf-detr-base.onnx",
+			"det":     "../rf-detr/rf-detr-base-real.onnx",
 			"encoder": "../mobile-sam/mobile_sam_encoder.onnx",
 			"decoder": "../mobile-sam/mobile_sam_decoder_single.onnx",
 		},

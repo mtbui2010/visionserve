@@ -161,7 +161,7 @@ func TestPullRegeneratesOnlyGeneratedManifests(t *testing.T) {
 	for _, dep := range e.Dependencies {
 		mustWrite(t, filepath.Join(dir, dep, "manifest.yaml"), "stub")
 	}
-	for _, rel := range []string{"rf-detr/rf-detr-base.onnx", "rf-detr/coco91.txt", "grounding-dino/model-fixedmask.onnx"} {
+	for _, rel := range []string{"rf-detr/rf-detr-base-real.onnx", "rf-detr/coco91.txt", "grounding-dino/model-fixedmask.onnx"} {
 		mustWrite(t, filepath.Join(dir, rel), "x")
 	}
 	path := filepath.Join(dir, "rfdetr-gdino", "manifest.yaml")
