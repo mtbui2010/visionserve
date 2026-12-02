@@ -67,6 +67,7 @@ extra_css:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Where VisionServe fits: where-it-fits.md
   - Clients:
       - clients/index.md
       - Python: clients/python.md
