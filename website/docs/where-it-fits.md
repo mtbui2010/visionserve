@@ -2,8 +2,8 @@
 
 VisionServe is the **vision server** of a larger robot software stack. It sits in the
 **AI SERVERS** block, next to other servers that answer questions for the robot software.
-The full map of all ten repositories is here:
-[The map of the ten repos](https://mtbui2010.github.io/robot_agent/start/map/).
+The full map of the repositories is here:
+[The map of the repos](https://mtbui2010.github.io/robot_agent/start/map/).
 
 ## What it does and does not do
 
@@ -18,14 +18,17 @@ answers the requests it receives.
     [Go for this project](go/index.md) section is for people who want to change the code. Skip it if
     you just want to use VisionServe.
 
-## Where it sits among the four blocks
+## Where it sits among the blocks
 
 ```mermaid
 flowchart LR
-    P["PEOPLE<br/>robotapp, robot_fleet"] --> C["CORE<br/>robot_agent, embodiplan"]
-    C --> R["ROBOTS<br/>kcare_robot, kcare_sim,<br/>symbolic_robot, robot_teleop"]
-    C -->|"HTTP, port 11435"| V["AI SERVERS<br/>visionserve (this repo)<br/>vlaserve, Ollama, Whisper"]
+    P["PEOPLE<br/>robotapp, robot_fleet,<br/>robot_teleop"] --> B["BRAIN<br/>robot_agent, embodiplan"]
+    B --> R["ROBOT REPOS<br/>kcare_robot, aiworker_robot,<br/>symbolic_robot"]
+    R --> BODY["BODY<br/>robot_body"]
+    B -->|"HTTP, port 11435"| V["AI SERVERS (part of BRAIN)<br/>visionserve (this repo)<br/>vlaserve, Ollama, Whisper"]
 ```
+
+The simulator that was once the repo `kcare_sim` is now the `sim/` part of `kcare_robot`.
 
 The port 11435 is the default in `internal/server/server.go:25`. The robot_agent core reads
 `http://localhost:11435` as its default vision-server address in
