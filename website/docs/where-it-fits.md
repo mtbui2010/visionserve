@@ -1,9 +1,13 @@
+---
+hide:
+  - toc
+---
+
 # Where VisionServe fits
 
-VisionServe is the **vision server** of a larger robot software stack. It sits in the
-**AI SERVERS** block, next to other servers that answer questions for the robot software.
-The full map of the repositories is here:
-[The map of the repos](https://mtbui2010.github.io/robot_agent/start/map/).
+In the body, this repo is part of **Understanding**: it makes sense of what the eyes see. It is
+**not** the eyes. The [eyes](https://mtbui2010.github.io/robot_agent/start/body/#eyes) are the
+cameras and sensors on the robot; VisionServe receives a picture and says what is in it.
 
 ## What it does and does not do
 
@@ -18,21 +22,28 @@ answers the requests it receives.
     [Go for this project](go/index.md) section is for people who want to change the code. Skip it if
     you just want to use VisionServe.
 
-## Where it sits among the blocks
+## The part of the body
 
-```mermaid
-flowchart LR
-    P["PEOPLE<br/>robotapp, robot_fleet,<br/>robot_teleop"] --> B["BRAIN<br/>robot_agent, embodiplan"]
-    B --> R["ROBOT REPOS<br/>kcare_robot, aiworker_robot,<br/>symbolic_robot"]
-    R --> BODY["BODY<br/>robot_body"]
-    B -->|"HTTP, port 11435"| V["AI SERVERS (part of BRAIN)<br/>visionserve (this repo)<br/>vlaserve, Ollama, Whisper"]
-```
+The repos of this system are drawn as one body. The highlighted block is where VisionServe lives.
+Click any block to read about it on the central page,
+[the robot as a body](https://mtbui2010.github.io/robot_agent/start/body/).
 
-The simulator that was once the repo `kcare_sim` is now the `sim/` part of `kcare_robot`.
+<figure style="overflow-x:auto"><svg class="fd" role="img" aria-label="The robot as a body" width="770" height="233.2" viewBox="0 0 770 233.2"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs><text class="hd" x="10" y="20">SENSES</text><text class="hd" x="166" y="20">BRAIN</text><text class="hd" x="330" y="20">NERVES</text><text class="hd" x="488" y="20">SKILLS</text><text class="hd" x="646" y="20">BODY</text><path class="edge" d="M122,68.0 C144.0,68.0 144.0,68.0 166,68.0" marker-end="url(#arr)"/><rect class="lbg" x="128.6" y="59.0" width="30.8" height="16" rx="3"/><text class="lab" x="144.0" y="71.0" text-anchor="middle">asks</text><path class="edge" d="M226.0,97.5 L226.0,154.2" marker-end="url(#arr)"/><rect class="lbg" x="202.2" y="116.85" width="55.6" height="16" rx="3"/><text class="lab" x="230.0" y="128.85" text-anchor="middle">consults</text><path class="edge" d="M286,68.0 C308.0,68.0 308.0,68.0 330,68.0" marker-end="url(#arr)"/><rect class="lbg" x="286.4" y="59.0" width="43.2" height="16" rx="3"/><text class="lab" x="308.0" y="71.0" text-anchor="middle">orders</text><path class="edge" d="M444,68.0 C466.0,68.0 466.0,68.0 488,68.0" marker-end="url(#arr)"/><rect class="lbg" x="447.5" y="59.0" width="37.0" height="16" rx="3"/><text class="lab" x="466.0" y="71.0" text-anchor="middle">calls</text><path class="edge" d="M545.0,97.5 L545.0,161.7" marker-end="url(#arr)"/><rect class="lbg" x="533.6" y="120.6" width="30.8" height="16" rx="3"/><text class="lab" x="549.0" y="132.6" text-anchor="middle">uses</text><path class="edge dash" d="M602,68.0 C624.0,68.0 624.0,68.0 646,68.0" marker-end="url(#arr)"/><rect class="lbg" x="611.7" y="59.0" width="24.6" height="16" rx="3"/><text class="lab" x="624.0" y="71.0" text-anchor="middle">sim</text><path class="edge" d="M703.0,97.5 L703.0,161.7" marker-end="url(#arr)"/><rect class="lbg" x="694.7" y="120.6" width="24.6" height="16" rx="3"/><text class="lab" x="707.0" y="132.6" text-anchor="middle">has</text><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#senses"><title>Senses, voice: details</title><rect class="nb " x="10" y="38.5" width="112" height="59" rx="6"/><text class="t" x="66.0" y="57.5" text-anchor="middle">Senses, voice</text><text class="s" x="66.0" y="72.5" text-anchor="middle">robotapp</text><text class="s" x="66.0" y="87.5" text-anchor="middle">talks to people</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#brain"><title>Brain: details</title><rect class="nb " x="166" y="38.5" width="120" height="59" rx="6"/><text class="t" x="226.0" y="57.5" text-anchor="middle">Brain</text><text class="s" x="226.0" y="72.5" text-anchor="middle">robot_agent</text><text class="s" x="226.0" y="87.5" text-anchor="middle">commands</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#understanding"><title>Understanding: details</title><rect class="nb new" x="166" y="154.2" width="120" height="74" rx="6"/><text class="t" x="226.0" y="173.2" text-anchor="middle">Understanding</text><text class="s" x="226.0" y="188.2" text-anchor="middle">embodiplan</text><text class="s" x="226.0" y="203.2" text-anchor="middle">vision, language,</text><text class="s" x="226.0" y="218.2" text-anchor="middle">speech servers</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#nerves"><title>Nerves: details</title><rect class="nb " x="330" y="38.5" width="114" height="59" rx="6"/><text class="t" x="387.0" y="57.5" text-anchor="middle">Nerves</text><text class="s" x="387.0" y="72.5" text-anchor="middle">robot_agent</text><text class="s" x="387.0" y="87.5" text-anchor="middle">bus, connections</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#skills"><title>Skills: details</title><rect class="nb " x="488" y="38.5" width="114" height="59" rx="6"/><text class="t" x="545.0" y="57.5" text-anchor="middle">Skills</text><text class="s" x="545.0" y="72.5" text-anchor="middle">kcare_robot</text><text class="s" x="545.0" y="87.5" text-anchor="middle">aiworker_robot</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#vla"><title>VLA skill: details</title><rect class="nb " x="488" y="161.7" width="114" height="59" rx="6"/><text class="t" x="545.0" y="180.7" text-anchor="middle">VLA skill</text><text class="s" x="545.0" y="195.7" text-anchor="middle">vlaserve</text><text class="s" x="545.0" y="210.7" text-anchor="middle">practised motion</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#body"><title>Body frame: details</title><rect class="nb " x="646" y="38.5" width="114" height="59" rx="6"/><text class="t" x="703.0" y="57.5" text-anchor="middle">Body frame</text><text class="s" x="703.0" y="72.5" text-anchor="middle">robot_body</text><text class="s" x="703.0" y="87.5" text-anchor="middle">limits, reflexes</text></a><a class="blk" href="https://mtbui2010.github.io/robot_agent/start/body/#eyes"><title>Eyes: details</title><rect class="nb " x="646" y="161.7" width="114" height="59" rx="6"/><text class="t" x="703.0" y="180.7" text-anchor="middle">Eyes</text><text class="s" x="703.0" y="195.7" text-anchor="middle">cameras and</text><text class="s" x="703.0" y="210.7" text-anchor="middle">sensors</text></a></svg></figure>
 
-The port 11435 is the default in `internal/server/server.go:25`. The robot_agent core reads
-`http://localhost:11435` as its default vision-server address in
-`robot_agent/core/device_manager.py:367` (that file is in the robot_agent repo).
+[Understanding](https://mtbui2010.github.io/robot_agent/start/body/#understanding) also holds
+`embodiplan` (it thinks out a plan) and the language and speech servers, Ollama and speaches.
+`vlaserve` is a different server: it belongs to the
+[VLA skill](https://mtbui2010.github.io/robot_agent/start/body/#vla), which turns camera pictures
+and a command straight into motion.
+
+**How a picture gets here.** The robot software connects to VisionServe over HTTP, on port 11435
+by default
+([`server.go:25`](https://github.com/mtbui2010/visionserve/blob/fbb64b8/internal/server/server.go#L25)).
+`robot_agent` uses the same default address
+([`device_manager.py:367`](https://github.com/mtbui2010/robot_agent/blob/c38f6b3/robot_agent/core/device_manager.py#L367)).
+A robot's [skills](https://mtbui2010.github.io/robot_agent/start/body/#skills) then send it camera
+pictures. For example, `kcare_robot` asks it to detect objects
+([`_recognition_helpers.py:562`](https://github.com/mtbui2010/kcare_robot/blob/4d8c55c/kcare_robot/skills/_recognition_helpers.py#L562)).
 
 ## Inside the program
 
@@ -100,3 +111,5 @@ usage: visionserve [-h] [--version] [--host HOST] [--timeout SEC]
 
 (Output shortened to the command list.) A screenshot of a request against a running server:
 to capture, not run.
+
+Back to [the robot as a body](https://mtbui2010.github.io/robot_agent/start/body/).

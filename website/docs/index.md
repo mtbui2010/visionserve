@@ -7,6 +7,10 @@ hide:
 
 **One small program that runs computer-vision models on your own machine and answers over HTTP.**
 
+In the [robot-as-a-body picture](https://mtbui2010.github.io/robot_agent/start/body/#understanding),
+VisionServe is part of **Understanding**: it makes sense of what the eyes see. See
+[where it fits](where-it-fits.md).
+
 You send it a photo, and it sends back what is in the photo: boxes around objects, outlines of
 objects, depth, faces, text, and more. It is free, open source (Apache-2.0), needs no account
 and sends nothing anywhere. If you know [Ollama](https://ollama.com) for language models, this is
